@@ -55,15 +55,14 @@ flowchart LR
 
 ---
 
-## 三、开箱即用安装包
+## 三、开箱即用安装包（GitHub Releases）
 
-可直接从本分支获取已打包完成的安装文件：
+请前往 [GitHub Releases](https://github.com/allenit2024-star/install_os/releases) 分别下载对应平台安装包：
 
-| 平台 | 文件路径 | 说明 |
-| :--- | :--- | :--- |
-| **macOS (Apple Silicon / macOS 14+)** | [`build/ALlenit_macos安装器_v1.0.0.dmg`](build/ALlenit_macos安装器_v1.0.0.dmg) | 双击打开 `.dmg`，将 `ALlenit_macos安装器.app` 拖入 `Applications` 即可使用 |
-| **Windows x64 (Win 7 / 8.1 / 10 / 11)** | [`windows/build/ALlenit_windows安装器_x64.exe`](windows/build/ALlenit_windows安装器_x64.exe) | 绿色单文件原生 GUI 程序，双击即用 |
-| **Windows ARM64 (骁龙 / Apple 虚拟机)** | [`windows/build/ALlenit_windows安装器_arm64.exe`](windows/build/ALlenit_windows安装器_arm64.exe) | 原生 ARM64 单文件 GUI 程序，双击即用 |
+| 平台 | Release 版本 | 安装包文件 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **macOS (Apple Silicon / macOS 14+)** | [`macos-v1.0.0`](https://github.com/allenit2024-star/install_os/releases/tag/macos-v1.0.0) | `ALlenit_macos安装器_v1.0.0.dmg` | 双击打开 `.dmg`，将 `ALlenit_macos安装器.app` 拖入 `Applications` 即可使用 |
+| **Windows x64 / ARM64 (Win 7 → Win 11/12+)** | [`windows-v1.0.0`](https://github.com/allenit2024-star/install_os/releases/tag/windows-v1.0.0) | `ALlenit_windows安装器_x64.exe` / `ALlenit_windows安装器_arm64.exe` | 绿色单文件原生 GUI 程序，双击即用 |
 
 ---
 

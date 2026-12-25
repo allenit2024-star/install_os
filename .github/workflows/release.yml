@@ -1,0 +1,84 @@
+name: Publish macOS & Windows Releases
+
+on:
+  push:
+    tags:
+      - 'macos-v*'
+      - 'windows-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-macos:
+    if: startsWith(github.ref, 'refs/tags/macos-v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare macOS release assets
+        run: |
+          mkdir -p release_assets
+          cp build/ALlenit_macos安装器_*.dmg release_assets/
+          (cd release_assets && sha256sum *.dmg > SHA256SUMS-macos.txt)
+          ls -lh release_assets/
+
+      - name: Create macOS GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#macos-}"
+          gh release create "${TAG}" \
+            release_assets/*.dmg \
+            release_assets/SHA256SUMS-macos.txt \
+            --title "ALlenit_macos安装器 ${VER}" \
+            --notes "## ALlenit_macos安装器 ${VER}
+
+          - 原生 Swift + SwiftUI 构建，零第三方依赖
+          - 支持 **macOS 14 Sonoma** 起步至当前最新版（macOS 15 Sequoia / 26 Tahoe / 27 Golden Gate），并内置面向 **2027/2028+ 未来新系统** 的双引擎自动探测
+          - 支持 Apple CDN 直链高速下载、本机安装/升级、以及安全隔离系统盘的 APFS/USB 可启动盘制作
+
+          ### 安装方式
+          1. 下载下方 \`.dmg\` 安装包并双击打开
+          2. 将 \`ALlenit_macos安装器.app\` 拖入 \`Applications\` 文件夹即可使用
+
+          版权所有 [Allenit信息小站](https://allenit.top)"
+
+  publish-windows:
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Windows release assets
+        run: |
+          mkdir -p release_assets
+          cp windows/build/ALlenit_windows安装器_*.exe release_assets/
+          (cd release_assets && sha256sum *.exe > SHA256SUMS-windows.txt)
+          ls -lh release_assets/
+
+      - name: Create Windows GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#windows-}"
+          gh release create "${TAG}" \
+            release_assets/*.exe \
+            release_assets/SHA256SUMS-windows.txt \
+            --title "ALlenit_windows安装器 ${VER}" \
+            --notes "## ALlenit_windows安装器 ${VER}
+
+          - 原生 Go 零依赖单文件 GUI 程序，内嵌高质感多分辨率图标，双击即用
+          - 支持 **Windows 7 SP1 / 8.1 / 10 / 11** 及未来 **Windows 12+** 云端动态识别
+          - 同时提供 **x64**（Intel / AMD）与 **ARM64**（骁龙 / Apple Silicon 虚拟机）两个原生版本
+          - 支持系统下载、本地 ISO 一键挂载安装，以及自动拆分 >4GB \`install.wim\` 的 UEFI 可启动 U 盘制作
+
+          ### 安装方式
+          - Intel / AMD 电脑：下载 \`ALlenit_windows安装器_x64.exe\` 双击运行
+          - ARM64 设备 / 虚拟机：下载 \`ALlenit_windows安装器_arm64.exe\` 双击运行
+
+          版权所有 [Allenit信息小站](https://allenit.top)"
