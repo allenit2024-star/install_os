@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+.swiftpm/
+build/*.app/
+build/AppIcon.iconset/
+windows/resource_windows_*.syso
+*.log

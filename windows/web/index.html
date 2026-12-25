@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALlenit_windows安装器</title>
+  <link rel="icon" type="image/png" href="/assets/app_icon.png" />
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --sidebar: #eef1f7;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0067c0;
+      --accent-hover: #0055a5;
+      --green: #16a34a;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --alipay: #1677ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --surface: #1b1f27;
+        --sidebar: #151922;
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #3b9eff;
+        --accent-hover: #60b0ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; }
+
+    /* Top AdSense Banner */
+    .ad-banner {
+      height: 76px; flex-shrink: 0; border-bottom: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+    }
+    .ad-banner iframe { width: 100%; height: 76px; border: 0; overflow: hidden; }
+
+    /* Body Split */
+    .main-area { display: flex; flex: 1; min-height: 0; }
+    .sidebar {
+      width: 218px; flex-shrink: 0; background: var(--sidebar);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px 10px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px;
+    }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .brand-title { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: 0; background: transparent; color: var(--text);
+      padding: 9px 11px; border-radius: 8px; cursor: pointer;
+      font-size: 13.5px; text-align: left; margin-bottom: 3px;
+      transition: background 0.12s;
+    }
+    .nav-btn:hover { background: rgba(128, 128, 128, 0.12); }
+    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+    .nav-badge {
+      margin-left: auto; font-size: 11px; font-weight: 700;
+      padding: 1px 7px; border-radius: 99px; background: rgba(0, 103, 192, 0.16); color: var(--accent);
+    }
+    .nav-btn.active .nav-badge { background: rgba(255,255,255,0.25); color: #fff; }
+    .sidebar-footer {
+      margin-top: auto; padding: 10px 8px 2px; border-top: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted);
+    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+
+    /* Content Pane */
+    .content { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .page-header {
+      padding: 16px 22px 12px; border-bottom: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .header-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title { font-size: 19px; font-weight: 700; margin: 0; }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .spacer { flex: 1; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      border: 0; border-radius: 99px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+      background: rgba(128, 128, 128, 0.13); color: var(--text);
+    }
+    .chip.active { background: var(--accent); color: #fff; font-weight: 600; }
+    .chip.arm.active { background: var(--purple); }
+
+    .scroll-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
+    }
+    .card-col { flex-direction: column; align-items: stretch; gap: 10px; }
+    .os-badge {
+      width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 19px; line-height: 1.05;
+    }
+    .os-badge span { font-size: 8.5px; font-weight: 600; opacity: 0.88; }
+    .bg-11 { background: linear-gradient(135deg, #0078d4, #2563eb); }
+    .bg-10 { background: linear-gradient(135deg, #0284c7, #0e7490); }
+    .bg-8  { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .bg-7  { background: linear-gradient(135deg, #059669, #0284c7); }
+    .bg-future { background: linear-gradient(135deg, #9333ea, #ec4899); }
+
+    .rel-info { flex: 1; min-width: 0; }
+    .rel-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rel-title { font-size: 14.5px; font-weight: 600; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: rgba(0, 103, 192, 0.13); color: var(--accent);
+    }
+    .pill-arm { background: rgba(124, 58, 237, 0.15); color: var(--purple); }
+    .pill-green { background: rgba(22, 163, 74, 0.15); color: var(--green); }
+    .rel-meta { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: transparent; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-alipay { background: var(--alipay); color: #fff; border-color: transparent; }
+    .btn-green { background: var(--green); color: #fff; border-color: transparent; }
+    .btn-warn { background: var(--orange); color: #fff; border-color: transparent; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input[type="text"], select {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 7px 10px; border-radius: 8px; font-size: 13px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    progress { width: 100%; height: 8px; accent-color: var(--accent); }
+    .log-box {
+      background: rgba(0,0,0,0.06); border-radius: 8px; padding: 10px;
+      font-family: Consolas, monospace; font-size: 11.5px; height: 140px; overflow-y: auto; white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .footer {
+      height: 32px; flex-shrink: 0; border-top: 1px solid var(--border); background: var(--surface);
+      padding: 0 16px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted);
+    }
+    .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+    .footer-btn { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0; }
+    .footer-btn:hover { color: var(--text); }
+
+    /* Payment Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: none; align-items: center; justify-content: center; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 440px; max-width: 92vw; background: var(--surface); border-radius: 16px;
+      border: 1px solid var(--border); padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .qr-wrap { text-align: center; }
+    .qr-wrap img {
+      width: 220px; height: 220px; border-radius: 12px;
+      border: 1.5px solid rgba(22, 119, 255, 0.35); box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    .about-box { max-width: 560px; margin: 12px auto; text-align: center; }
+    .about-box img { width: 84px; height: 84px; border-radius: 18px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Ad Landing Page from https://allenit.top/app-ad.html -->
+  <div class="ad-banner">
+    <iframe src="https://allenit.top/app-ad.html" scrolling="no" title="Allenit Ad"></iframe>
+  </div>
+
+  <div class="main-area">
+    <!-- Sidebar (About placed right below Settings) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/assets/app_icon.png" alt="Icon" />
+        <div>
+          <div class="brand-title">ALlenit_windows安装器</div>
+          <div class="brand-sub">Win 7 – Win 11/12 · x64/ARM64</div>
+        </div>
+      </div>
+
+      <button class="nav-btn active" data-tab="catalog">📦 系统目录</button>
+      <button class="nav-btn" data-tab="downloads">⬇️ 下载管理 <span id="dlBadge" class="nav-badge" style="display:none">0</span></button>
+      <button class="nav-btn" data-tab="usb">💾 制作启动盘</button>
+      <button class="nav-btn" data-tab="local">💿 本地镜像</button>
+      <button class="nav-btn" data-tab="settings">⚙️ 目录与设置</button>
+      <button class="nav-btn" data-tab="about">ℹ️ 关于</button>
+
+      <div class="sidebar-footer">
+        <div><span class="dot"></span><span id="sidebarCount">正在加载系统目录...</span></div>
+        <div id="hostInfo" style="margin-top:4px;opacity:0.8">检测本机架构...</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- 1. Catalog -->
+      <section id="tab-catalog" class="tab-panel" style="display:flex;flex-direction:column;height:100%">
+        <div class="page-header">
+          <div class="header-row">
+            <div>
+              <div class="page-title">Windows 官方系统目录</div>
+              <div class="page-sub">覆盖 Windows 7 SP1 至 Windows 11 25H2（支持 x64 与 ARM64 架构），并预留未来 Windows 12+ 云端动态识别</div>
+            </div>
+            <div class="spacer"></div>
+            <input type="text" id="searchInput" placeholder="搜索版本 / Build / ARM64..." style="width:210px" />
+            <button class="btn" onclick="loadCatalog()">🔄 刷新目录</button>
+          </div>
+          <div class="chips" id="majorChips"></div>
+          <div class="chips" id="archChips">
+            <button class="chip active" onclick="setArchFilter('all', this)">全部架构</button>
+            <button class="chip" onclick="setArchFilter('x64', this)">x64 (Intel / AMD)</button>
+            <button class="chip arm" onclick="setArchFilter('arm64', this)">ARM64 (骁龙 / Apple 虚拟机)</button>
+            <button class="chip" onclick="setArchFilter('x86', this)">x86 (32位)</button>
+          </div>
+        </div>
+        <div class="scroll-body" id="catalogList"></div>
+      </section>
+
+      <!-- 2. Downloads -->
+      <section id="tab-downloads" class="tab-panel" style="display:none;flex-direction:column;height:100%">
+        <div class="page-header">
+          <div class="header-row">
+            <div>
+              <div class="page-title">下载管理</div>
+              <div class="page-sub" id="dlDirLabel">下载目录：—</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn" onclick="refreshDownloads()">🔄 刷新</button>
+          </div>
+        </div>
+        <div class="scroll-body" id="downloadsList"></div>
+      </section>
+
+      <!-- 3. USB Creator -->
+      <section id="tab-usb" class="tab-panel" style="display:none;flex-direction:column;height:100%">
+        <div class="page-header">
+          <div class="header-row">
+            <div>
+              <div class="page-title">制作 Windows 可启动 U 盘</div>
+              <div class="page-sub">自动隔离系统盘（Disk 0），支持 UEFI GPT + FAT32 并自动用 DISM 拆分大于 4GB 的 install.wim</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn" onclick="refreshUSB()">🔄 刷新磁盘与镜像</button>
+          </div>
+        </div>
+        <div class="scroll-body">
+          <div class="card card-col">
+            <strong>第 1 步：选择本地 Windows ISO 镜像</strong>
+            <select id="usbIsoSelect" style="width:100%"></select>
+          </div>
+          <div class="card card-col">
+            <strong>第 2 步：选择外部 USB 磁盘（建议 ≥ 8 GB，已自动屏蔽系统盘）</strong>
+            <select id="usbDriveSelect" style="width:100%"></select>
+          </div>
+          <div class="card card-col">
+            <strong>第 3 步：开始写入启动盘（需以管理员身份运行）</strong>
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn btn-warn" id="usbStartBtn" onclick="triggerUSBCreate()">⚡ 抹掉 U 盘并制作启动盘</button>
+              <span id="usbStage" style="font-size:12.5px;color:var(--muted)"></span>
+            </div>
+            <progress id="usbProg" value="0" max="1" style="display:none"></progress>
+            <div id="usbMsg" style="font-size:12.5px"></div>
+            <div id="usbLog" class="log-box" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Local ISOs -->
+      <section id="tab-local" class="tab-panel" style="display:none;flex-direction:column;height:100%">
+        <div class="page-header">
+          <div class="header-row">
+            <div>
+              <div class="page-title">本地 Windows ISO 镜像</div>
+              <div class="page-sub">自动扫描下载目录中的 .iso 镜像，支持一键挂载并启动 setup.exe 本机升级/重装</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn" onclick="refreshLocalISOs()">🔄 重新扫描</button>
+          </div>
+        </div>
+        <div class="scroll-body" id="localIsoList"></div>
+      </section>
+
+      <!-- 5. Settings -->
+      <section id="tab-settings" class="tab-panel" style="display:none;flex-direction:column;height:100%">
+        <div class="page-header">
+          <div class="page-title">目录与未来版本设置</div>
+        </div>
+        <div class="scroll-body">
+          <div class="card card-col">
+            <strong>✨ 未来 Windows 12+ 自动识别机制</strong>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+              应用内置 Windows 7 SP1 至 Windows 11 (x64 &amp; ARM64) 官方目录，同时启动时自动拉取云端动态目录（默认 <code>https://allenit.top/win-catalog.json</code>），日后微软发布 Windows 11 26H2 / Windows 12 (x64 &amp; ARM64) 时无需升级软件即可自动识别。
+            </div>
+            <div style="font-size:12px;color:var(--muted)" id="catalogMetaInfo"></div>
+          </div>
+          <div class="card card-col">
+            <strong>自定义云端目录 URL（可选，须为 HTTPS）</strong>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="customFeedInput" placeholder="https://allenit.top/win-catalog.json" style="flex:1" />
+              <button class="btn btn-primary" onclick="saveSettings()">保存并刷新</button>
+            </div>
+          </div>
+          <div class="card card-col">
+            <strong>默认下载保存路径</strong>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="downloadDirInput" style="flex:1" />
+              <button class="btn" onclick="saveSettings()">保存路径</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. About (Placed right below Settings) -->
+      <section id="tab-about" class="tab-panel" style="display:none;flex-direction:column;height:100%">
+        <div class="scroll-body">
+          <div class="about-box">
+            <img src="/assets/app_icon.png" alt="ALlenit_windows安装器" />
+            <h2 style="margin:12px 0 4px">ALlenit_windows安装器</h2>
+            <div style="font-size:12.5px;color:var(--muted)">版本 1.0.0 · 支持 Windows 7 / 8.1 / 10 / 11 / 未来 Windows 12+（x64 &amp; ARM64）</div>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:14px 0">
+              原生编译零依赖 Windows 安装助手，支持官方系统下载、本机一键挂载安装升级与 UEFI 可启动 U 盘制作。
+            </p>
+            <div class="card card-col" style="text-align:center">
+              <div>© 2026 <strong>版权所有：Allenit信息小站</strong></div>
+              <div>官方网站：<a href="https://allenit.top" target="_blank" style="color:var(--accent);font-weight:600">https://allenit.top</a></div>
+            </div>
+            <div class="card" id="aboutPaymentCard" style="justify-content:space-between;text-align:left"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Persistent Bottom Footer -->
+  <footer class="footer">
+    <span>版权所有 Allenit信息小站</span>
+    <span>·</span>
+    <a href="https://allenit.top" target="_blank">allenit.top</a>
+    <div class="spacer"></div>
+    <button class="footer-btn" id="footerPayBtn" onclick="openPaymentModal()"></button>
+    <span>|</span>
+    <button class="footer-btn" onclick="switchTab('about')">关于</button>
+  </footer>
+</div>
+
+<!-- Alipay ¥5 Payment Modal -->
+<div class="modal-backdrop" id="payModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:24px">💳</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">支付宝扫码支持 · 仅需 ¥5.00</div>
+        <div style="font-size:12px;color:var(--muted)">首次下载支付 ¥5 并记录支付宝账号，第二次及以后使用永久免费</div>
+      </div>
+    </div>
+
+    <div class="qr-wrap">
+      <img src="/assets/alipay_qr.png" alt="支付宝收款码" />
+      <div style="font-size:12px;color:var(--alipay);font-weight:600;margin-top:6px">打开支付宝 [扫一扫] 支付 ¥5.00（收款人：**刚）</div>
+    </div>
+
+    <div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:5px">输入您的支付宝账号（用于记录已付费状态，下次免付）</div>
+      <input type="text" id="alipayInput" placeholder="例如：138****8888 或 example@163.com" style="width:100%" oninput="checkAlipayAccount()" />
+      <div id="alipayHint" style="font-size:12px;margin-top:6px"></div>
+    </div>
+
+    <div id="savedAccountsWrap" style="display:none">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">本机已记录的账号（点击免付使用）：</div>
+      <div id="savedAccountsChips" class="chips"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+      <button class="btn" onclick="closePaymentModal()">稍后再说</button>
+      <button class="btn btn-alipay" id="paySubmitBtn" onclick="submitPayment()">已完成 ¥5 支付并记录账号</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let catalogData = { releases: [] };
+let paymentStatus = { unlocked: false, records: [] };
+let majorFilter = null;
+let archFilter = 'all';
+let pendingAction = null;
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.getElementById('searchInput').addEventListener('input', renderCatalog);
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = p.id === 'tab-' + tab ? 'flex' : 'none');
+  if (tab === 'downloads') refreshDownloads();
+  if (tab === 'usb') refreshUSB();
+  if (tab === 'local') refreshLocalISOs();
+  if (tab === 'about') renderPaymentUI();
+}
+
+function fmtBytes(b) {
+  if (!b || b <= 0) return '—';
+  const gb = b / (1024 * 1024 * 1024);
+  if (gb >= 1) return gb.toFixed(2) + ' GB';
+  return (b / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+async function init() {
+  const host = await fetch('/api/host').then(r => r.json());
+  document.getElementById('hostInfo').textContent = `${host.os} · ${host.arch}`;
+  document.getElementById('dlDirLabel').textContent = '下载目录：' + host.downloadDir;
+  document.getElementById('downloadDirInput').value = host.downloadDir;
+  document.getElementById('customFeedInput').value = host.customFeed || '';
+  await Promise.all([loadPaymentStatus(), loadCatalog()]);
+  setInterval(pollBackground, 1500);
+}
+
+async function loadPaymentStatus() {
+  paymentStatus = await fetch('/api/payment/status').then(r => r.json());
+  renderPaymentUI();
+}
+
+function renderPaymentUI() {
+  const fBtn = document.getElementById('footerPayBtn');
+  const aboutCard = document.getElementById('aboutPaymentCard');
+  if (paymentStatus.unlocked && paymentStatus.activeAccount) {
+    const acc = paymentStatus.activeAccount;
+    fBtn.innerHTML = `<span style="color:var(--green)">✓ 已解锁：${acc.displayAccount}（再次使用免费）</span>`;
+    aboutCard.innerHTML = `
+      <div>
+        <div style="color:var(--green);font-weight:700;font-size:13px">✓ 已解锁（后续使用免费）</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">已记录支付宝账号：${acc.displayAccount}（累计使用 ${acc.usageCount} 次）</div>
+      </div>
+      <button class="btn" onclick="switchAccount()">切换账号</button>`;
+  } else {
+    fBtn.innerHTML = `<span style="color:var(--alipay);font-weight:600">💳 支付宝 ¥5 解锁下载（记录账号后免复付）</span>`;
+    aboutCard.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:13px">未解锁（点击下载时需支付宝支付 ¥5.00）</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">记录支付宝账号后，第二次及以后使用永久免费</div>
+      </div>
+      <button class="btn btn-alipay" onclick="openPaymentModal()">去支付 / 验证</button>`;
+  }
+}
+
+async function switchAccount() {
+  await fetch('/api/payment/switch', { method: 'POST' });
+  await loadPaymentStatus();
+  openPaymentModal();
+}
+
+async function loadCatalog() {
+  document.getElementById('sidebarCount').textContent = '正在探测目录...';
+  catalogData = await fetch('/api/catalog').then(r => r.json());
+  document.getElementById('sidebarCount').textContent = `已识别 ${catalogData.releases.length} 个版本`;
+  document.getElementById('catalogMetaInfo').textContent =
+    `当前目录源：${catalogData.activeFeedUrl} · 探测上限：Windows ${catalogData.probedMaxMajor}+ · 更新时间：${catalogData.lastRefreshed}`;
+  renderMajorChips();
+  renderCatalog();
+}
+
+function renderMajorChips() {
+  const majors = [...new Set(catalogData.releases.map(r => r.majorVersion))].sort((a,b) => b - a);
+  const el = document.getElementById('majorChips');
+  el.innerHTML = `<button class="chip ${majorFilter === null ? 'active' : ''}" onclick="setMajorFilter(null)">全部 (${catalogData.releases.length})</button>` +
+    majors.map(m => {
+      const fam = catalogData.releases.find(r => r.majorVersion === m)?.family || ('Windows ' + m);
+      const cnt = catalogData.releases.filter(r => r.majorVersion === m).length;
+      return `<button class="chip ${majorFilter === m ? 'active' : ''}" onclick="setMajorFilter(${m})">${fam} (${cnt})</button>`;
+    }).join('');
+}
+
+function setMajorFilter(m) {
+  majorFilter = majorFilter === m ? null : m;
+  renderMajorChips();
+  renderCatalog();
+}
+
+function setArchFilter(a, btn) {
+  archFilter = a;
+  document.querySelectorAll('#archChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = catalogData.releases.filter(r => {
+    if (majorFilter !== null && r.majorVersion !== majorFilter) return false;
+    if (archFilter !== 'all' && r.arch.toLowerCase() !== archFilter) return false;
+    if (q && !`${r.title} ${r.family} ${r.version} ${r.build} ${r.arch}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const container = document.getElementById('catalogList');
+  if (!list.length) {
+    container.innerHTML = `<div class="card" style="justify-content:center;color:var(--muted)">未找到匹配的 Windows 版本</div>`;
+    return;
+  }
+  container.innerHTML = list.map(r => {
+    const bg = r.majorVersion >= 12 ? 'bg-future' : (r.majorVersion === 11 ? 'bg-11' : (r.majorVersion === 10 ? 'bg-10' : (r.majorVersion === 8 ? 'bg-8' : 'bg-7')));
+    const archPill = r.arch.toLowerCase() === 'arm64' ? `<span class="pill pill-arm">ARM64</span>` : `<span class="pill">${r.arch.toUpperCase()}</span>`;
+    const futurePill = r.isFutureMajor ? `<span class="pill pill-arm">自动识别新系统</span>` : '';
+    const isDirect = /\.(iso|esd|img)$/i.test(r.downloadUrl);
+    return `
+      <div class="card">
+        <div class="os-badge ${bg}">${r.majorVersion}<span>Win</span></div>
+        <div class="rel-info">
+          <div class="rel-title-row">
+            <span class="rel-title">${r.title}</span>
+            <span class="pill">${r.version}</span>
+            ${archPill}
+            ${futurePill}
+          </div>
+          <div class="rel-meta">
+            <span>Build ${r.build}</span>
+            <span>💾 ${fmtBytes(r.sizeBytes)}</span>
+            <span>🌐 ${r.language}</span>
+            <span>📅 ${r.releaseDate || '—'}</span>
+            <span>✓ ${r.source}</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick='triggerDownload(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+          ${isDirect ? '⬇️ 直接下载 ISO' : '⬇️ 获取官方镜像'}
+        </button>
+      </div>`;
+  }).join('');
+}
+
+function requirePaymentOrRun(fn) {
+  if (paymentStatus.unlocked) {
+    fn();
+  } else {
+    pendingAction = fn;
+    openPaymentModal();
+  }
+}
+
+function triggerDownload(rel) {
+  requirePaymentOrRun(async () => {
+    const res = await fetch('/api/downloads/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(rel)
+    });
+    if (res.status === 402) {
+      pendingAction = () => triggerDownload(rel);
+      openPaymentModal();
+      return;
+    }
+    await loadPaymentStatus();
+    switchTab('downloads');
+  });
+}
+
+async function refreshDownloads() {
+  const list = await fetch('/api/downloads').then(r => r.json());
+  const activeCount = list.filter(x => x.status === 'downloading').length;
+  const badge = document.getElementById('dlBadge');
+  badge.style.display = activeCount > 0 ? 'inline-block' : 'none';
+  badge.textContent = activeCount;
+
+  const el = document.getElementById('downloadsList');
+  if (!list.length) {
+    el.innerHTML = `<div class="card" style="justify-content:center;color:var(--muted)">暂无下载任务，请前往「系统目录」选择任意 Windows 7+ / ARM64 系统开始下载。</div>`;
+    return;
+  }
+  el.innerHTML = list.map(d => `
+    <div class="card card-col">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>${d.release.title} (${d.release.arch.toUpperCase()})</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${d.detail}</div>
+        </div>
+        <span class="pill ${d.status === 'completed' || d.status === 'opened_official' ? 'pill-green' : ''}">${Math.round(d.progress * 100)}%</span>
+      </div>
+      ${d.status === 'downloading' ? `<progress value="${d.progress}" max="1"></progress>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+          <span>${fmtBytes(d.written)} / ${fmtBytes(d.total)}</span>
+          <span>速度：${fmtBytes(d.speedBps)}/s</span>
+        </div>` : ''}
+      <div style="display:flex;gap:8px">
+        ${d.status === 'downloading' ? `<button class="btn" onclick="cancelDownload('${d.id}')">取消下载</button>` : ''}
+        ${d.outputPath ? `<button class="btn btn-primary" onclick="revealPath('${d.outputPath.replace(/\\/g, '\\\\')}')">打开所在文件夹</button>` : ''}
+        ${d.status !== 'downloading' ? `<button class="btn" onclick="removeDownload('${d.id}')">移除记录</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+async function cancelDownload(id) {
+  await fetch('/api/downloads/cancel', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+  refreshDownloads();
+}
+async function removeDownload(id) {
+  await fetch('/api/downloads/remove', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+  refreshDownloads();
+}
+async function revealPath(path) {
+  await fetch('/api/reveal', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({path}) });
+}
+
+async function refreshLocalISOs() {
+  const list = await fetch('/api/local-isos').then(r => r.json());
+  const el = document.getElementById('localIsoList');
+  if (!list.length) {
+    el.innerHTML = `<div class="card" style="justify-content:center;color:var(--muted)">下载目录中尚未发现 .iso 镜像文件。</div>`;
+    return;
+  }
+  el.innerHTML = list.map(iso => `
+    <div class="card">
+      <div style="font-size:28px">💿</div>
+      <div class="rel-info">
+        <div class="rel-title">${iso.name}</div>
+        <div class="rel-meta"><span>💾 ${fmtBytes(iso.sizeBytes)}</span><span>${iso.path}</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="launchLocalISO('${iso.path.replace(/\\/g, '\\\\')}')">▶ 启动本机安装</button>
+      <button class="btn" onclick="revealPath('${iso.path.replace(/\\/g, '\\\\')}')">📁</button>
+    </div>`).join('');
+}
+
+function launchLocalISO(path) {
+  requirePaymentOrRun(async () => {
+    const res = await fetch('/api/local-isos/launch', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({path})
+    });
+    const data = await res.json();
+    if (!res.ok) alert(data.error || '启动失败');
+    await loadPaymentStatus();
+  });
+}
+
+async function refreshUSB() {
+  const [isos, drives] = await Promise.all([
+    fetch('/api/local-isos').then(r => r.json()),
+    fetch('/api/usb/drives').then(r => r.json())
+  ]);
+  const isoSel = document.getElementById('usbIsoSelect');
+  isoSel.innerHTML = isos.length
+    ? isos.map(i => `<option value="${i.path}">${i.name} (${fmtBytes(i.sizeBytes)})</option>`).join('')
+    : `<option value="">未找到本地 ISO 镜像，请先下载</option>`;
+
+  const drvSel = document.getElementById('usbDriveSelect');
+  drvSel.innerHTML = drives.length
+    ? drives.map(d => `<option value="${d.diskNumber}">Disk ${d.diskNumber} - ${d.friendlyName} (${d.driveLetter}, ${fmtBytes(d.sizeBytes)})</option>`).join('')
+    : `<option value="">未检测到外部 USB 磁盘（请插入 ≥ 8 GB U 盘后刷新）</option>`;
+}
+
+function triggerUSBCreate() {
+  const isoPath = document.getElementById('usbIsoSelect').value;
+  const diskNum = parseInt(document.getElementById('usbDriveSelect').value, 10);
+  if (!isoPath || isNaN(diskNum)) {
+    alert('请先选择有效的本地 ISO 镜像和外部 U 盘。');
+    return;
+  }
+  if (!confirm(`确认完全抹掉外部磁盘 Disk ${diskNum} 并制作 Windows 启动 U 盘？此操作不可撤销！`)) return;
+
+  requirePaymentOrRun(async () => {
+    const res = await fetch('/api/usb/create', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ isoPath, diskNumber: diskNum })
+    });
+    const data = await res.json();
+    if (!res.ok) alert(data.error || '启动失败');
+    await loadPaymentStatus();
+    pollBackground();
+  });
+}
+
+async function pollBackground() {
+  const activeTab = document.querySelector('.nav-btn.active')?.dataset.tab;
+  if (activeTab === 'downloads') refreshDownloads();
+  const usb = await fetch('/api/usb/state').then(r => r.json());
+  if (usb.running || usb.log) {
+    document.getElementById('usbStage').textContent = usb.stage || '';
+    const prog = document.getElementById('usbProg');
+    prog.style.display = 'block';
+    prog.value = usb.progress || 0;
+    const log = document.getElementById('usbLog');
+    log.style.display = 'block';
+    log.textContent = usb.log || '';
+    const msg = document.getElementById('usbMsg');
+    if (usb.error) msg.innerHTML = `<span style="color:var(--red)">❌ ${usb.error}</span>`;
+    else if (usb.success) msg.innerHTML = `<span style="color:var(--green)">✓ ${usb.success}</span>`;
+    document.getElementById('usbStartBtn').disabled = !!usb.running;
+  }
+}
+
+async function saveSettings() {
+  await fetch('/api/settings', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      downloadDir: document.getElementById('downloadDirInput').value,
+      customFeed: document.getElementById('customFeedInput').value
+    })
+  });
+  document.getElementById('dlDirLabel').textContent = '下载目录：' + document.getElementById('downloadDirInput').value;
+  await loadCatalog();
+  alert('设置已保存并刷新目录。');
+}
+
+// Payment Modal
+function openPaymentModal() {
+  document.getElementById('alipayInput').value = '';
+  document.getElementById('alipayHint').innerHTML = '';
+  const wrap = document.getElementById('savedAccountsWrap');
+  const chips = document.getElementById('savedAccountsChips');
+  if (paymentStatus.records && paymentStatus.records.length) {
+    wrap.style.display = 'block';
+    chips.innerHTML = paymentStatus.records.map(r =>
+      `<button class="chip" style="background:rgba(22,163,74,0.14);color:var(--green)" onclick="pickSavedAccount('${r.displayAccount.replace(/'/g, "\\'")}')">${r.displayAccount}（已用 ${r.usageCount} 次）</button>`
+    ).join('');
+  } else {
+    wrap.style.display = 'none';
+  }
+  document.getElementById('payModal').classList.add('open');
+}
+
+function closePaymentModal() {
+  pendingAction = null;
+  document.getElementById('payModal').classList.remove('open');
+}
+
+function pickSavedAccount(acc) {
+  document.getElementById('alipayInput').value = acc;
+  checkAlipayAccount();
+}
+
+async function checkAlipayAccount() {
+  const acc = document.getElementById('alipayInput').value.trim();
+  const hint = document.getElementById('alipayHint');
+  const btn = document.getElementById('paySubmitBtn');
+  if (acc.length < 3) {
+    hint.innerHTML = '';
+    btn.className = 'btn btn-alipay';
+    btn.textContent = '已完成 ¥5 支付并记录账号';
+    return;
+  }
+  const res = await fetch('/api/payment/check?account=' + encodeURIComponent(acc)).then(r => r.json());
+  if (res.paid) {
+    hint.innerHTML = res.whitelisted
+      ? `<span style="color:var(--green);font-weight:600">✓ 白名单账号验证通过，本次免费下载！</span>`
+      : `<span style="color:var(--green);font-weight:600">✓ 已识别到该支付宝账号的付费记录，本次无需再花钱！</span>`;
+    btn.className = 'btn btn-green';
+    btn.textContent = '验证账号并免费继续';
+  } else {
+    hint.innerHTML = '';
+    btn.className = 'btn btn-alipay';
+    btn.textContent = '已完成 ¥5 支付并记录账号';
+  }
+}
+
+async function submitPayment() {
+  const acc = document.getElementById('alipayInput').value.trim();
+  const res = await fetch('/api/payment/submit', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ account: acc })
+  }).then(r => r.json());
+  if (!res.ok) {
+    document.getElementById('alipayHint').innerHTML = `<span style="color:var(--red)">${res.message}</span>`;
+    return;
+  }
+  await loadPaymentStatus();
+  const act = pendingAction;
+  pendingAction = null;
+  document.getElementById('payModal').classList.remove('open');
+  if (act) act();
+}
+
+init();
+</script>
+</body>
+</html>
